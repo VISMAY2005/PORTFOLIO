@@ -1,0 +1,37 @@
+/* gallery.css — My Photography / My Gallery + lightbox (Windows XP explorer look) */
+.gl { display:flex; height:100%; background:#fff; font:11px Tahoma,Verdana,sans-serif; color:#000; }
+.gl-side { width:190px; flex:none; background:linear-gradient(180deg,#7ba2e7,#6375d6); padding:10px 8px; overflow:auto; }
+.gl-sh { color:#fff; font-weight:bold; font-size:12px; padding:2px 6px 6px; text-shadow:1px 1px #0a246a; }
+.gl-sep { color:#d6dff7; font-weight:bold; font-size:10px; text-transform:uppercase; letter-spacing:.5px; margin:12px 6px 3px; border-top:1px solid rgba(255,255,255,.4); padding-top:7px; }
+.gl-cat { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 8px; margin-bottom:2px; border-radius:3px; background:#d6dff7; color:#1d3d8f; cursor:pointer; }
+.gl-cat i { font-style:normal; font-size:10px; background:#fff; border-radius:8px; padding:0 6px; color:#215dc6; }
+.gl-cat:hover { background:#fff; } .gl-cat.on { background:#316ac5; color:#fff; } .gl-cat.on i { color:#316ac5; }
+.gl-tip { margin-top:14px; padding:8px; background:rgba(255,255,255,.18); border-radius:4px; color:#fff; line-height:1.5; font-size:10px; }
+.gl-tip code, .gl-empty code { font:10px Consolas,monospace; background:rgba(0,0,0,.18); padding:0 3px; border-radius:2px; word-break:break-all; user-select:text; }
+.gl-empty code { background:#eef2fb; color:#1d3d8f; }
+.gl-main { flex:1; min-width:0; display:flex; flex-direction:column; }
+.gl-bar { display:flex; align-items:center; gap:8px; padding:6px 10px; background:linear-gradient(#f9f8f3,#ece9d8); border-bottom:1px solid #aca899; }
+.gl-h { font:bold 14px "Trebuchet MS",Tahoma,sans-serif; color:#215dc6; } .gl-n { color:#666; } .gl-sp { flex:1; }
+.gl-bar .xp-btn { min-width:0; padding:2px 8px; }
+.gl-grid { flex:1; overflow:auto; padding:10px; display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; align-content:start; background:#fff; }
+.gl-t { cursor:pointer; padding:5px; border:1px solid transparent; border-radius:3px; text-align:center; min-width:0; }
+.gl-t:hover { background:#eef2fb; border-color:#b6c7ee; }
+.gl-ph { height:100px; display:flex; align-items:center; justify-content:center; background:#f3f1e8; border:1px solid #c9c5b4; box-shadow:1px 1px 3px rgba(0,0,0,.25); }
+.gl-ph img { max-width:100%; max-height:100%; display:block; background:#f3f1e8; }
+.gl-ph.bad::after { content:"unavailable"; color:#999; }
+.gl-t span { display:block; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gl-empty { grid-column:1/-1; padding:40px 20px; text-align:center; color:#555; line-height:1.8; font-size:12px; }
+
+.gl-lb { position:absolute; inset:0; z-index:50; background:rgba(8,12,24,.96); display:flex; flex-direction:column; color:#fff; font:11px Tahoma,Verdana,sans-serif; outline:none; }
+.gl-lb-top { display:flex; align-items:center; gap:8px; padding:6px 10px; background:linear-gradient(#245edb,#0a3aa8); border-bottom:2px solid #ff9a00; }
+.gl-lb-title { flex:1; font-weight:bold; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .gl-lb-cnt { opacity:.85; }
+.gl-lb-top button, .gl-lb-top a { background:linear-gradient(#fff,#ecebe5 86%,#d8d0c4); color:#000; border:1px solid #003c74; border-radius:3px; padding:2px 9px; font:11px Tahoma,sans-serif; cursor:pointer; text-decoration:none; }
+.gl-lb-top button:hover, .gl-lb-top a:hover { box-shadow:inset 0 0 0 2px #f8b330; }
+.gl-lb-stage { flex:1; min-height:0; display:flex; align-items:stretch; }
+.gl-lb-nav { width:44px; flex:none; background:transparent; border:0; color:#fff; font-size:24px; cursor:pointer; opacity:.7; } .gl-lb-nav:hover { opacity:1; background:rgba(255,255,255,.08); }
+.gl-lb-view { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; overflow:auto; position:relative; cursor:zoom-in; }
+.gl-lb-view img { max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 4px 24px rgba(0,0,0,.7); }
+.gl-lb-view.zoom { cursor:zoom-out; display:block; } .gl-lb-view.zoom img { max-width:none; max-height:none; }
+.gl-lb-load { position:absolute; color:#cfd8f5; }
+.gl-lb-cap { text-align:center; padding:5px; color:#cfd8f5; background:rgba(0,0,0,.35); }
+@media (max-width:700px) { .gl-side { width:130px; } }

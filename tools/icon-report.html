@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Icon report - Vismay XP</title>
+<style>body{font:13px Tahoma,Arial,sans-serif;margin:16px;background:#f4f3ee} h1{font-size:18px} table{border-collapse:collapse;background:#fff} td,th{border:1px solid #ccc;padding:3px 8px;text-align:left} th{background:#ece9d8}
+td img{width:32px;height:32px;object-fit:contain;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px} .curated{color:#0a0}.icons-all{color:#06c}.override{color:#a0a}.legacy{color:#c80}.missing,.probe{color:#c00;font-weight:bold} .sum span{margin-right:18px}</style></head><body>
+<h1>Icon report</h1><p>Open this page through your local server (e.g. <code>http://localhost:5500/tools/icon-report.html</code>). If everything says <b>probe</b>, run <code>python tools/build-icons.py</code> first.</p>
+<div class="sum" id="sum"></div><br><table id="t"><tr><th>Icon</th><th>Key</th><th>Source</th><th>File used</th><th>Looks for (names)</th><th>Closest files in icons-all</th></tr></table>
+<script src="../data/icon-index.js"></script><script src="../data/icon-overrides.js"></script><script src="../data/windows-xp-icons.js"></script>
+<script>
+const rep = XPI.report(), t = document.getElementById('t'), c = {};
+rep.forEach(r => { c[r.from] = (c[r.from] || 0) + 1; const tr = t.insertRow(); const sg = r.from === 'missing' ? XPI.suggest(r.key, 3).map(x => x.split('/').pop()).join(', ') : '';
+  tr.innerHTML = `<td>${r.src ? `<img src="../${XPI.get(r.key).replace(/^\.\//, '')}">` : ''}</td><td>${r.key}</td><td class="${r.from}">${r.from}</td><td>${r.src.split('/').slice(-2).join('/')}</td><td>${r.names.join(', ')}</td><td>${sg}</td>`; });
+document.getElementById('sum').innerHTML = '<b>' + rep.length + ' icons</b> ' + Object.entries(c).map(([k, v]) => `<span class="${k}">${k}: ${v}</span>`).join('') + ' &nbsp; index: ' + (XPI.hasIndex ? XPI.poolSize + ' files in icons-all' : 'NOT BUILT');
+</script></body></html>

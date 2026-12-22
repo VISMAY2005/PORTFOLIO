@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vismay Rao BN - Portfolio | Windows XP Desktop</title>
+    <meta name="description" content="Portfolio of Vismay Rao BN: projects, achievements, workshops and photography, presented as an interactive Windows XP desktop.">
+    <link rel="canonical" href="https://REPLACE-WITH-YOUR-DOMAIN/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Vismay Rao BN - Portfolio | Windows XP Desktop">
+    <meta property="og:description" content="Projects, achievements, workshops and photography by Vismay Rao BN, in an interactive Windows XP desktop.">
+    <meta property="og:url" content="https://REPLACE-WITH-YOUR-DOMAIN/">
+    <meta property="og:image" content="https://REPLACE-WITH-YOUR-DOMAIN/assets/images/profile.jpeg">
+    <meta name="twitter:card" content="summary">
+    <!-- SEO: replace REPLACE-WITH-YOUR-DOMAIN everywhere (index.html, sitemap.xml, robots.txt) with your real site URL. -->
+    <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Vismay XP", "url": "https://REPLACE-WITH-YOUR-DOMAIN/", "potentialAction": {"@type": "SearchAction", "target": "https://REPLACE-WITH-YOUR-DOMAIN/?q={search_term_string}", "query-input": "required name=search_term_string"}}, {"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://REPLACE-WITH-YOUR-DOMAIN/", "mainEntity": {"@type": "Person", "name": "Vismay Rao BN", "alternateName": ["Vismay", "Vismay Rao", "VISMAY2005"], "url": "https://REPLACE-WITH-YOUR-DOMAIN/", "image": "https://REPLACE-WITH-YOUR-DOMAIN/assets/images/profile.jpeg", "sameAs": ["https://www.linkedin.com/in/vismay-rao-bn-22ba78376/", "https://github.com/VISMAY2005", "https://www.instagram.com/vismay._.1431/"], "jobTitle": "Lead Trainer and Software Developer", "knowsAbout": ["Artificial intelligence", "Machine learning", "Software development", "Photography"]}}]</script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/browser.css">
+    <link rel="stylesheet" href="css/sites.css">
+    <link rel="stylesheet" href="css/shell.css">
+    <link rel="stylesheet" href="css/gallery.css">
+    <link rel="stylesheet" href="css/apps.css">
+</head>
+<body>
+    <noscript><h1>Vismay Rao BN</h1><p>Portfolio of Vismay Rao BN: projects, achievements, workshops and photography. Enable JavaScript to use the interactive Windows XP desktop.</p><ul><li><a href="https://www.linkedin.com/in/vismay-rao-bn-22ba78376/">LinkedIn</a></li><li><a href="https://github.com/VISMAY2005">GitHub</a></li><li><a href="https://www.instagram.com/vismay._.1431/">Instagram</a></li></ul></noscript>
+
+    <div id="boot-screen">
+        <div class="boot-logo">
+            <img src="./assets/images/xp-logo.png" alt="Windows XP">
+            <div class="boot-text">Microsoft <br><span>Windows</span><span class="orange">Xp</span><br>
+            
+            <div class="user-status"> &copy; Portfolio</div>
+            </div>
+        </div>
+        <div class="loading-bar">
+            <div class="block"></div><div class="block"></div><div class="block"></div>
+        </div>
+    </div>
+
+    <div id="login-screen" class="hidden">
+        <div class="blue-bar-top"></div>
+        <div class="login-container">
+            <div class="login-left">
+                <img src="./assets/images/xp-logo.png" alt="XP Logo">
+                <div class="login-text">Microsoft<br><span>Windows</span><span class="orange">xp</span></div>
+                <p>To begin, click your user name</p>
+            </div>
+            <div class="divider"></div>
+            <div class="login-right">
+                <div class="user-row" onclick="loginUser()">
+                    <div class="user-icon"><img src="./assets/images/avatar.png"></div>
+                    <div class="user-info">
+                        <div class="user-name">Vismay Rao BN</div>
+                        <div class="user-status">Admin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="blue-bar-bottom">
+            <div class="shutdown-btn" onclick="triggerShutdown()">
+    <img src="./assets/icons/windows-xp/system/shutdown.png"
+         class="login-shutdown-icon"
+         alt="Shutdown">
+    <span>Turn off computer</span>
+</div>
+        </div>
+    </div>
+
+
+
+    <div id="welcome-screen" class="hidden">
+        <div class="welcome-bar top"></div>
+        <div class="welcome-center">
+            <span>Welcome</span>
+        </div>
+        <div class="welcome-bar bottom"></div>
+    </div>
+
+    <div id="desktop" class="hidden">
+
+
+
+
+        
+        <div id="desktop-icons">
+            <div class="icon" ondblclick="openWindow('about')">
+                <img src="./assets/images/about.png">
+                <span>About Me</span>
+            </div>
+
+
+            <div class="icon" ondblclick="openWindow('projects')">
+                <img src="./assets/images/projects.png">
+                <span>My Projects</span>
+            </div>
+
+
+            <div class="icon" ondblclick="openWindow('contact')">
+                <img src="./assets/images/email.png">
+                <span>Contact Me</span>
+            </div>
+
+
+            <div class="icon" ondblclick="openWindow('github')">
+                <img src="./assets/images/github.png"> <span>GitHub</span>
+            </div>
+
+
+            <div class="icon" ondblclick="openWindow('ie')">
+                <img src="./assets/images/Internet%20Explorer.png"> <span>Internet Explorer</span>
+            </div>
+
+
+            
+            <div class="icon" ondblclick="openWindow('resume')">
+                <img src="./assets/images/resume.png">
+                <span>Resume.pdf</span>
+            </div>
+
+
+            <div class="icon" ondblclick="openWindow('wolfenstein')">
+                 <img src="./assets/images/wolfenstein-icon.png">
+                 <span>Fav Quote</span>
+                     </div>
+
+                <div class="icon" ondblclick="openWindow('snake')">
+                     <img src="./assets/images/snake-icon.png">
+                    <span>Snake Game</span>
+                </div>      
+
+                <div class="icon" ondblclick="launchExternalGame('Road Rash', 'https://dos.zone/road-rash/')">
+                 <img src="./assets/images/roadrash.png">
+                <span>Road Rash</span>
+                </div>
+
+                  <div class="icon" ondblclick="launchExternalGame('Grand Theft Auto', 'https://dos.zone/grand-theft-auto-1997/')">
+                 <img src="./assets/images/gta1997.png">
+                <span>Grand Theft Auto 1997</span>
+                </div>
+
+
+                <div class="icon" ondblclick="launchExternalGame('Wolfenstein 3D', 'https://dos.zone/wolfenstein-3d-may-05-1992/')">
+                 <img src="./assets/images/wolfenstein-3d.png">
+                <span>Wolfenstein 3D </span>
+                </div>
+
+                
+                <div class="icon" ondblclick="launchExternalGame('Need for Speed', 'https://dos.zone/the-need-for-speed-sep-1995/')">
+                 <img src="./assets/images/needforspeed.png">
+                <span>Need for Speed 1995</span>
+                </div>
+
+                <div class="icon" ondblclick="launchExternalGame('Diablo', 'https://dos.zone/diablo-1996/')">
+                 <img src="./assets/images/diablo.png">
+                <span>Diablo</span>
+                </div>
+
+
+                <div class="icon" ondblclick="launchExternalGame('Purble Palace', 'https://purbleplace-online.com/purble-place/')">
+                 <img src="./assets/images/purblepalace.png">
+                <span>Purble Place</span>
+                </div>
+
+
+                 <div class="icon" ondblclick="launchExternalGame('RTCW-DEMO', 'https://playminigames.net/game/return-to-castle-wolfenstein')">
+                 <img src="./assets/images/rtcw.png">
+                <span>RTCW-Demo</span>
+                </div>
+
+
+
+
+
+        </div>
+
+        <div id="window-area"></div> 
+
+        <div id="start-menu" class="hidden">
+            <div class="start-header">
+                <img src="./assets/images/avatar.png" class="user-avatar-sm" alt="Vismay Rao BN"> 
+                <span class="user-name-menu">Vismay Rao BN</span> <span class="user-status-menu">Administrator</span>
+            </div>
+
+
+            <div class="start-body">
+                <div class="col-left">
+                    <div class="start-item" onclick="openWindow('ie')">
+                        <img src="./assets/images/Internet%20Explorer.png">
+                        <div class="text"><strong>Internet</strong><br><span>Internet Explorer</span></div>
+                    </div>
+
+                    <div class="start-item" onclick="openWindow('chrome')">
+                        <img src="./assets/images/chrome.png">
+                        <div class="text"><strong>Internet</strong><br><span>Google Chrome</span></div>
+                    </div>
+
+
+                    <div class="start-item" onclick="openWindow('contact')">
+                        <img src="./assets/images/email.png">
+                        <div class="text"><strong>E-mail</strong><br><span>Contact Me</span></div>
+                    </div>
+
+
+                    <div class="line"></div>
+                    <div class="start-item sm" onclick="openWindow('linkedin')">
+                        <img src="./assets/images/linkedin.png"> <span>LinkedIn</span>
+                    </div>
+
+
+                    <div class="start-item sm" onclick="openWindow('instagram')">
+                        <img src="./assets/images/insta.png"> <span>Instagram</span>
+                    </div>
+
+
+                    <div class="start-item sm" onclick="openWindow('github')">
+                        <img src="./assets/images/github.png"> <span>Github</span>
+                    </div>
+
+
+                </div>
+
+
+                <div class="col-right">
+                    <div class="start-item sm" onclick="openWindow('projects')">
+                        <img src="./assets/images/projects.png"> <span>My Projects</span>
+                    </div>
+                    <div class="start-item sm" onclick="openWindow('about')">
+                        <img src="./assets/images/about.png"> <span>About Me</span>
+                    </div>
+                    <div class="line"></div>
+                    <div class="start-item sm bold">My Computer</div>
+                    <div class="start-item sm bold">My Network Places</div>
+                </div>
+            </div>
+            
+            <div class="start-search-area">
+                <div class="search-box">
+                    <label for="start-search">Search:</label>
+                    <input type="text" id="start-search" placeholder="Search..." autocomplete="off" />
+                </div>
+                
+                <img src="./assets/media/rover.gif" class="search-dog" alt="Rover">
+               
+            </div>
+
+            <div class="start-footer">
+                 <div class="footer-btn" onclick="toggleStartMenu();XPPower.turnOffDialog()">
+        <img src="./assets/icons/windows-xp/system/shutdown.png">
+        Turn Off Computer
+    </div>
+
+    <div class="footer-btn" onclick="toggleStartMenu();XPPower.restart()">
+        <img src="./assets/icons/windows-xp/system/restart.png">
+        Restart
+    </div>
+            </div>
+        </div>
+
+        <div id="taskbar">
+            <div id="start-btn" onclick="toggleStartMenu()">
+                <div class="win-logo"></div>
+                 start
+            </div>
+
+
+
+            <div class="taskbar-divider"></div>
+            
+            <div id="taskbar-apps"></div>
+
+            <div id="tray">
+                <div class="tray-icon"><img src="./assets/images/tray-network.png" alt="Net"></div>
+                <div class="tray-icon"><img src="./assets/images/tray-volume.png" alt="Vol"></div>
+                <div class="tray-icon"><img src="./assets/images/ble.png" alt="ble"></div>
+                <div id="clock">12:00 PM</div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="sound-startup" src="./assets/sounds/startup.mp3"></audio>
+    <audio id="sound-shutdown" src="./assets/sounds/shutdown.mp3"></audio>
+    <audio id="sound-click" src="./assets/sounds/click.mp3"></audio>
+
+    <!-- 1. data: icon index + manifest, user data (edit these files, not the code) -->
+    <script src="data/icon-index.js"></script>
+    <script src="data/icon-overrides.js"></script>
+    <script src="data/windows-xp-icons.js"></script>
+    <script src="data/projects-data.js"></script>
+    <script src="data/achievements-data.js"></script>
+    <script src="data/search-index.js"></script>
+    <script src="data/media-manifest.js"></script>
+    <!-- 2. shell services: settings, sound, menus, the one window manager -->
+    <script src="js/core/settings.js"></script>
+    <script src="js/core/mediaDiscovery.js"></script>
+    <script src="js/core/downloads.js"></script>
+    <script src="js/core/print.js"></script>
+    <script src="js/core/inputSettings.js"></script>
+    <script src="js/core/xpsound.js"></script>
+    <script src="js/core/xpmenu.js"></script>
+    <script src="js/core/xpwm.js"></script>
+    <script src="js/core/searchEngine.js"></script>
+    <!-- 3. original portfolio engine (boot, login, browser, websites) -->
+    <script src="js/legacy/browser.js"></script>
+    <script src="js/legacy/sites.js"></script>
+    <script src="js/legacy/script.js"></script>
+    <script src="data/user-files.js"></script>
+    <!-- 4. shared services that must load after script.js -->
+    <script src="js/core/xpwm-late.js"></script>
+    <script src="js/core/appRegistry.js"></script>
+    <script src="js/core/fileSystem.js"></script>
+    <!-- 5. applications (each registers itself with the app registry) -->
+    <script src="js/apps/explorer.js"></script>
+    <script src="js/apps/notepad.js"></script>
+    <script src="js/apps/calculator.js"></script>
+    <script src="js/apps/commandPrompt.js"></script>
+    <script src="js/apps/taskManager.js"></script>
+    <script src="js/apps/imageViewer.js"></script>
+    <script src="js/apps/pdfViewer.js"></script>
+    <script src="js/apps/portfolioApps.js"></script>
+    <script src="js/apps/controlPanel.js"></script>
+    <script src="js/apps/paint.js"></script>
+    <script src="js/apps/wordpad.js"></script>
+    <script src="js/apps/mediaPlayer.js"></script>
+    <script src="js/apps/gallery.js"></script>
+    <script src="js/apps/minesweeper.js"></script>
+    <script src="js/apps/cards.js"></script>
+    <script src="js/apps/solitaire.js"></script>
+    <script src="js/apps/freecell.js"></script>
+    <script src="js/apps/spider.js"></script>
+    <script src="js/apps/messenger.js"></script>
+    <!-- 6. desktop shell + power (last) -->
+    <script src="js/core/desktop.js"></script>
+    <script src="js/core/power.js"></script>
+</body>
+</html>

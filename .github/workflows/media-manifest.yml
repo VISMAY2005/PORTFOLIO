@@ -1,0 +1,24 @@
+# Keeps data/media-manifest.js (and thumbnails) in sync with assets/media/* when you push new photos or music.
+# UNTESTED: written alongside the project but never run on GitHub — check the first run in the Actions tab.
+name: Update media manifest
+on:
+  push:
+    paths:
+      - 'assets/media/**'
+permissions:
+  contents: write
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - run: pip install pillow
+      - run: python tools/build-media.py
+      - name: Commit changes
+        run: |
+          git config user.name "media-manifest-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/media-manifest.js assets/thumbs
+          git diff --cached --quiet || (git commit -m "Update media manifest" && git push)
