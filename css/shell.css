@@ -9,12 +9,18 @@
 .title-bar .tb-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: bold; text-shadow: 1px 1px #0a246a; }
 .title-bar { align-items: center; }
 
-/* shared window-control buttons (user-supplied PNGs) */
+/* shared window-control buttons (XP.css Luna artwork) */
 .controls.xpwc-group { gap: 2px; flex: none; }
 .controls.xpwc-group .xpwc { width: 21px; height: 21px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 3px; display: flex; align-items: center; justify-content: center; }
 .xpwc img { width: 21px; height: 21px; object-fit: contain; pointer-events: none; display: block; }
-.xpwc:hover { filter: brightness(1.15); }
-.xpwc:active { filter: brightness(.82); transform: translate(0, 1px); }
+.xpwc[aria-label="Minimize"]:hover img { content: url("../assets/ui/luna/minimize-hover.svg"); }
+.xpwc[aria-label="Minimize"]:active img { content: url("../assets/ui/luna/minimize-active.svg"); }
+.xpwc[aria-label="Maximize"]:hover img { content: url("../assets/ui/luna/maximize-hover.svg"); }
+.xpwc[aria-label="Maximize"]:active img { content: url("../assets/ui/luna/maximize-active.svg"); }
+.xpwc[aria-label="Restore Down"]:hover img { content: url("../assets/ui/luna/restore-hover.svg"); }
+.xpwc[aria-label="Restore Down"]:active img { content: url("../assets/ui/luna/restore-active.svg"); }
+.xpwc[aria-label="Close"]:hover img { content: url("../assets/ui/luna/close-hover.svg"); }
+.xpwc[aria-label="Close"]:active img { content: url("../assets/ui/luna/close-active.svg"); }
 .xpwc:focus-visible { outline: 1px dotted #fff; outline-offset: 1px; }
 /* only used when a PNG has not been supplied yet; the button stays clickable */
 .xpwc.noimg { background: rgba(255,255,255,.25); border: 1px solid rgba(255,255,255,.7); }

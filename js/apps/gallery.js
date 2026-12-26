@@ -1,7 +1,7 @@
 /* gallery.js — My Photography and My Gallery (thumbnail grid + lightbox), fed automatically by XPMedia.
      My Photography  <- assets/media/photography/   (sub-folders = albums)
-     My Gallery      <- assets/media/gallery/<workshops|events|projects|certificates|creative|...>/
-   Certificates are kept in their own section and never mixed into the ordinary photographs.
+     My Gallery      <- My Photography + assets/media/gallery/<workshops|events|projects|certificates|creative|...>/
+   All Photos includes every section, including certificates.
    XPLightbox is shared (the Achievements window uses it for certificate / award pictures). */
 (function () {
     'use strict';
@@ -54,10 +54,11 @@
         const side = root.querySelector('.gl-side'), grid = root.querySelector('.gl-grid'), h = root.querySelector('.gl-h'), n = root.querySelector('.gl-n');
 
         function cats() {
-            const D = XPMedia.get(), list = isPhoto ? D.photography : D.gallery, map = new Map();
+            const D = XPMedia.get(), list = isPhoto ? D.photography : D.photography.map(it => ({ ...it, cat: 'photography' })).concat(D.gallery), map = new Map();
             if (isPhoto) { map.set('all', { label: 'All Photographs', n: list.length }); list.forEach(it => { const k = it.cat || ''; if (!map.has('c:' + k)) map.set('c:' + k, { label: it.catLabel, n: 0 }); map.get('c:' + k).n++; }); }
             else {
-                map.set('all', { label: 'All Photos', n: list.filter(it => it.cat !== 'certificates').length });
+                map.set('all', { label: 'All Photos', n: list.length });
+                map.set('c:photography', { label: 'My Photography', n: 0 });
                 ['workshops', 'events', 'projects', 'creative'].forEach(k => map.set('c:' + k, { label: XPMedia.GALLERY_LABELS[k], n: 0 }));
                 list.forEach(it => { if (it.cat === 'certificates') return; const k = 'c:' + it.cat; if (!map.has(k)) map.set(k, { label: it.catLabel, n: 0 }); map.get(k).n++; });
                 map.set('sep', { sep: true }); map.set('c:certificates', { label: 'Certificates', n: 0 }); list.forEach(it => { if (it.cat === 'certificates') map.get('c:certificates').n++; });
@@ -65,7 +66,7 @@
             return { map, list };
         }
         function visible(list) {
-            if (cur === 'all') return isPhoto ? list : list.filter(it => it.cat !== 'certificates');
+            if (cur === 'all') return list;
             const k = cur.slice(2); return list.filter(it => it.cat === k);
         }
         function render() {
@@ -86,7 +87,7 @@
             const t = e.target.closest('.gl-t'); if (t) { lightbox(lbItems(), +t.dataset.i, root); return; }
             if (e.target.closest('.gl-show')) { if (items.length) { const lb = lightbox(lbItems(), 0, root); const b = root.querySelector('[data-a=slide]'); if (b) b.click(); } else XPDialog.alert('There are no pictures to show in this section yet.', 'Slide show'); }
             if (e.target.closest('.gl-ref')) { const b = e.target.closest('.gl-ref'); b.disabled = true; XPMedia.rescan().then(() => { b.disabled = false; }); }
-            if (e.target.closest('.gl-exp')) { const P = XPFS.MY_PICS; const map = { all: isPhoto ? '\\My Photography' : '', 'c:workshops': '\\Workshops', 'c:events': '\\Events', 'c:projects': '\\Projects', 'c:creative': '\\Creative Work', 'c:certificates': '\\Achievements\\Certificates' }; XPApps.open('explorer', { path: P + (isPhoto ? '\\My Photography' + (cur.startsWith('c:') && cur !== 'c:' ? '\\' + XPMedia.pretty(cur.slice(2)) : '') : (map[cur] || '')), view: 'thumbs' }); }
+            if (e.target.closest('.gl-exp')) { const P = XPFS.MY_PICS; const map = { all: isPhoto ? '\\My Photography' : '', 'c:photography': '\\My Photography', 'c:workshops': '\\Workshops', 'c:events': '\\Events', 'c:projects': '\\Projects', 'c:creative': '\\Creative Work', 'c:certificates': '\\Achievements\\Certificates' }; XPApps.open('explorer', { path: P + (isPhoto ? '\\My Photography' + (cur.startsWith('c:') && cur !== 'c:' ? '\\' + XPMedia.pretty(cur.slice(2)) : '') : (map[cur] || '')), view: 'thumbs' }); }
         });
         unsub = XPMedia.onChange(() => { if (root.isConnected) render(); });
         ctx.onClose(() => { if (unsub) unsub(); if (io) io.disconnect(); });

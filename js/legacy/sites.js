@@ -149,10 +149,10 @@ const URLS = {
 const ST = { dark: true };   // little bits of state that survive Back/Forward (projects gallery: dark by default)
 
 /* ---------- fetch helpers (GitHub API is anonymous: ~60 requests/hour per network, so cache for 1h) ---------- */
-async function xpJson(url, accept, ttlMin) {
+async function xpJson(url, accept, ttlMin, signal) {
     const key = 'xp-cache:' + url + '|' + (accept || ''), ttl = (ttlMin || 60) * 60000;
     try { const hit = JSON.parse(localStorage.getItem(key) || 'null'); if (hit && Date.now() - hit.t < ttl) return hit.d; } catch (e) { }
-    const res = await fetch(url, accept ? { headers: { Accept: accept } } : undefined);
+    const res = await fetch(url, { signal, headers: accept ? { Accept: accept } : {} });
     if (!res.ok) { const er = new Error('HTTP ' + res.status); er.status = res.status; throw er; }
     const raw = (accept && /html|text|raw/.test(accept)) ? await res.text() : await res.json();
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: raw })); } catch (e) { }
@@ -281,14 +281,14 @@ function searchLogo(small) {
     return `<a class="vs-logo${small ? ' sm' : ''}" data-nav="${URLS.search}"><span style="color:#4285f4">V</span><span style="color:#ea4335">i</span><span style="color:#fbbc05">s</span><span style="color:#4285f4">m</span><span style="color:#34a853">a</span><span style="color:#ea4335">y</span><small>Search</small></a>`;
 }
 function searchBox(val, big) {
-    return `<div class="vs-boxwrap${big ? ' big' : ''}"><div class="vs-box"><span class="vs-mag">&#128269;</span><input class="vs-input" type="text" value="${H(val || '')}" autocomplete="off" spellcheck="false" placeholder="Search LinkedIn, Instagram, GitHub or Wikipedia"><span class="vs-clear" hidden>&times;</span></div><div class="vs-sg" hidden></div></div>`;
+    return `<div class="vs-boxwrap${big ? ' big' : ''}"><div class="vs-box"><span class="vs-mag">&#128269;</span><input class="vs-input" type="text" value="${H(val || '')}" autocomplete="off" spellcheck="false" placeholder="Search the web or Vismay’s portfolio"><span class="vs-clear" hidden>&times;</span></div><div class="vs-sg" hidden></div></div>`;
 }
 
-function wireSearchBox(root, ctx) {
+function wireSearchBox(root, ctx, category = 'all') {
     const inp = root.querySelector('.vs-input'), sg = root.querySelector('.vs-sg'), clr = root.querySelector('.vs-clear');
     if (!inp) return;
     let items = [], sel = -1, timer = null, seq = 0;
-    const go = t => { t = (t || inp.value).trim(); if (t) ctx.navigate(URLS.search + '?q=' + encodeURIComponent(t)); };
+    const go = t => { t = (t || inp.value).trim(); if (t) ctx.navigate(URLS.search + '?q=' + encodeURIComponent(t) + (category === 'all' ? '' : '&cat=' + category)); };
     const paint = () => {
         sg.hidden = !items.length;
         sg.innerHTML = items.map((t, i) => `<div class="sg${i === sel ? ' sel' : ''}" data-i="${i}">&#128269; ${H(t)}</div>`).join('');
@@ -322,6 +322,39 @@ function wireSearchBox(root, ctx) {
 }
 
 const SITE = {};
+const webTabs = { all: 'All', images: 'Images', videos: 'Videos', books: 'Books', research: 'Research' };
+
+// Keep provider links on known HTTPS hosts. Their pages open in a real browser tab.
+function webLink(url, title, detail, source) {
+    return `<div class="sr"><div class="sr-u">${H(source)}</div><a class="sr-t" href="${H(url)}" target="_blank" rel="noopener" data-keep>${H(title)} ↗</a><div class="sr-s">${H(detail)}</div></div>`;
+}
+async function webResults(kind, query, offset, limit) {
+    const q = encodeURIComponent(query);
+    const get = url => xpJson(url, null, 30, AbortSignal.timeout(12000));
+    if (kind === 'images') {
+        const api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=';
+        const data = await get(api + q + '%20filetype%3Abitmap&gsrnamespace=6&gsrlimit=' + limit + '&gsroffset=' + offset + '&prop=imageinfo&iiprop=url&iiurlwidth=320&format=json&origin=*');
+        const pages = Object.values(data.query?.pages || {}).sort((a, b) => a.index - b.index);
+        return pages.map(page => {
+            const thumb = page.imageinfo?.[0]?.thumburl;
+            if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(thumb)) return '';
+            const title = H(page.title.replace(/^File:/, '').replace(/\.[^.]+$/, ''));
+            return `<a class="vs-photo" data-keep target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title)}"><img loading="lazy" src="${H(thumb)}" alt="${title}"><span>${title}</span><small>Wikimedia Commons ↗</small></a>`;
+        });
+    }
+    if (kind === 'videos') {
+        const term = encodeURIComponent('title:"' + query.replace(/"/g, ' ') + '" AND mediatype:movies');
+        const data = await get('https://archive.org/advancedsearch.php?q=' + term + '&fl[]=identifier&fl[]=title&fl[]=year&rows=' + limit + '&page=' + (1 + offset / limit) + '&output=json');
+        return data.response.docs.map(v => webLink('https://archive.org/details/' + encodeURIComponent(v.identifier), v.title || v.identifier, v.year || '', 'Internet Archive · Video'));
+    }
+    if (kind === 'books') {
+        const data = await get('https://openlibrary.org/search.json?q=' + q + '&limit=' + limit + '&offset=' + offset);
+        return data.docs.map(b => webLink('https://openlibrary.org' + b.key, b.title, [b.author_name?.slice(0, 3).join(', '), b.first_publish_year].filter(Boolean).join(' · '), 'Open Library'));
+    }
+    const data = await get('https://api.crossref.org/works?query.title=' + q + '&rows=' + limit + '&offset=' + offset);
+    return data.message.items.map(w => webLink('https://doi.org/' + encodeURI(w.DOI), w.title?.[0] || w.DOI, [w.publisher, w.published?.['date-parts']?.[0]?.[0]].filter(Boolean).join(' · '), 'Crossref · Research'));
+}
+
 SITE.search = function (u) {
     const q = (u.searchParams.get('q') || '').trim();
     if (!q) return {
@@ -335,7 +368,7 @@ SITE.search = function (u) {
                 <a data-nav="${URLS.wiki}">${'<img src="' + XPB.favicon('https://en.wikipedia.org') + '">'}Wikipedia</a>
                 <a data-nav="http://vismay.xp/about"><img src="./assets/images/about.png">About Me</a>
             </div>
-            <div class="vs-foot">Searches LinkedIn, Instagram, GitHub and Wikipedia &mdash; answers open right here in the window.</div></div>`,
+            <div class="vs-foot">Search the web, images, videos, books and research &mdash; links marked ↗ open in a new tab.</div></div>`,
         after: (root, ctx) => {
             wireSearchBox(root, ctx);
             root.querySelector('[data-lucky]').addEventListener('click', async () => {
@@ -347,32 +380,37 @@ SITE.search = function (u) {
         }
     };
     const start = Math.max(0, parseInt(u.searchParams.get('start') || '0', 10) || 0);
-    const cat = u.searchParams.get('cat') || 'all';
+    const selected = u.searchParams.get('cat');
+    const cat = Object.hasOwn(webTabs, selected) ? selected : 'all';
+    const step = cat === 'images' ? 20 : 8;
     const qs = (c, st) => URLS.search + '?q=' + encodeURIComponent(q) + (c && c !== 'all' ? '&cat=' + c : '') + (st ? '&start=' + st : '');
     return {
         cls: 'site-search', title: () => q + ' - Vismay Search',
         prepare: async () => {
-            const t0 = performance.now(), r = XPSearch.query(q, { category: cat });
+            const r = XPSearch.query(q);
             const identity = r.intent.type === 'identity';
-            // Wikipedia only answers topic searches (or the explicit Wikipedia tab) so other people never outrank the profile
             let wiki = null, summary = null, werr = false;
-            if ((!identity && (cat === 'all' || cat === 'wikipedia')) || cat === 'wikipedia') {
+            if (!identity && cat === 'all') {
                 try {
                     wiki = await wikiSearch(q, start);
                     if (wiki.hits[0] && start === 0) { try { summary = await xpJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(wiki.hits[0].title.replace(/ /g, '_')), null, 60); } catch (e) { } }
                 } catch (e) { werr = true; }
             }
-            return { r, identity, wiki, summary, werr, secs: ((performance.now() - t0) / 1000).toFixed(2) };
+            return { r, identity, wiki, summary, werr };
         },
         render: d => {
             const href = e => e.internalRoute.startsWith('app:') ? 'data-app="' + H(e.internalRoute.slice(4)) + '"' : e.external ? 'data-nav="http://source.xp/?id=' + encodeURIComponent(e.id) + '"' : 'data-nav="' + H(e.actualUrl) + '"';
-            const local = d.r.results;
+            const local = cat === 'all' && !start ? d.r.results : [];
             const L = local.map(e => `<div class="sr"><div class="sr-u">${e.image ? `<img class="sr-th" src="${H(e.image)}" alt="">` : `<img src="${XPB.favicon(e.actualUrl)}" alt="">`} <span>${H(e.source)}</span> &middot; ${H(e.displayUrl)}</div><a class="sr-t" ${href(e)}>${H(e.title)}</a><div class="sr-s">${H(e.description)}</div></div>`).join('');
-            const W = d.wiki ? d.wiki.hits.map(h => { const url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(h.title.replace(/ /g, '_'));
-                return `<div class="sr"><div class="sr-u"><img src="${XPB.favicon('https://en.wikipedia.org')}"> ${H(prettyUrl(url))}</div><a class="sr-t" data-nav="${H(url)}">${H(h.title)} - Wikipedia</a><div class="sr-s">${snippetHtml(h.snippet)}…</div></div>`; }).join('') : '';
-            const total = local.length + (d.wiki ? d.wiki.total : 0), nothing = !L && !W;
+            const articles = d.wiki ? d.wiki.hits.map(h => { const url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(h.title.replace(/ /g, '_'));
+                return `<div class="sr"><div class="sr-u"><img src="${XPB.favicon('https://en.wikipedia.org')}"> ${H(prettyUrl(url))}</div><a class="sr-t" data-nav="${H(url)}">${H(h.title)} - Wikipedia</a><div class="sr-s">${snippetHtml(h.snippet)}…</div></div>`; }) : [];
+            const providers = cat !== 'all' ? [cat] : d.identity || start ? [] : ['books', 'research'];
+            const extra = providers.map(k => `<section data-provider="${k}"><div class="vs-stat">Loading ${webTabs[k].toLowerCase()}…</div></section>`).join('');
+            const W = articles.slice(0, 1).join('') + extra + articles.slice(1).join('');
+            const nothing = !L && !W;
+
             let card = '';
-            if (d.identity && d.r.panel) {
+            if (cat === 'all' && d.identity && d.r.panel) {
                 const k = XPSearch.panel();
                 card = `<aside class="vs-card vs-kp"><img class="kc-img kp-photo" src="${H(k.image)}" alt="Photograph of ${H(k.name)}"><h3>${H(k.name)}</h3><div class="kc-d">${H(k.subtitle)}</div><p>${H(k.intro)}</p>
                     <dl class="kp-facts">${k.facts.map(f => `<dt>${H(f[0])}</dt><dd>${H(f[1])}</dd>`).join('')}</dl>
@@ -381,22 +419,36 @@ SITE.search = function (u) {
                 const s = d.summary, url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(s.title.replace(/ /g, '_'));
                 card = `<aside class="vs-card">${s.thumbnail ? `<img class="kc-img" src="${H(s.thumbnail.source)}" alt="">` : ''}<h3>${H(s.title)}</h3>${s.description ? `<div class="kc-d">${H(s.description)}</div>` : ''}<p>${H(s.extract)}</p><a class="kc-more" data-nav="${H(url)}">Read the full article &rsaquo;</a><div class="kc-src">Source: Wikipedia</div></aside>`;
             }
-            const tabs = SEARCH_CATEGORIES.concat([{ id: 'wikipedia', label: 'Wikipedia' }]).map(c => `<a class="${c.id === cat ? 'on' : ''}" data-nav="${H(qs(c.id))}">${H(c.label)}</a>`).join('');
-            const next = d.wiki && d.wiki.hits.length === 8 ? `<a data-nav="${qs(cat, start + 8)}">Next &raquo;</a>` : '';
-            const prev = start > 0 ? `<a data-nav="${qs(cat, Math.max(0, start - 8))}">&laquo; Previous</a>` : '';
-            const scope = d.identity ? '<div class="vs-scope">Showing results for <b>Vismay Rao BN</b></div>' : '';
+            const tabs = Object.entries(webTabs).map(([id, label]) => `<a class="${id === cat ? 'on' : ''}" data-nav="${H(qs(id))}">${label}</a>`).join('');
+            const next = `<a class="vs-next" ${articles.length === step ? '' : 'hidden'} data-nav="${H(qs(cat, start + step))}">Next &raquo;</a>`;
+            const prev = start ? `<a data-nav="${H(qs(cat, Math.max(0, start - step)))}">&laquo; Previous</a>` : '';
+            const term = encodeURIComponent(q);
+            const more = { all: 'https://www.google.com/search?q=', images: 'https://www.google.com/search?tbm=isch&q=', videos: 'https://www.youtube.com/results?search_query=', books: 'https://books.google.com/books?q=', research: 'https://scholar.google.com/scholar?q=' };
             return `<div class="vs-res"><div class="vs-top">${searchLogo(true)}${searchBox(q, false)}<button class="vs-btn sm">Search</button></div>
                 <div class="vs-tabs">${tabs}</div>
                 <div class="vs-body"><div class="vs-list">
-                    ${nothing ? '' : `<div class="vs-stat">${d.wiki ? 'About ' + total.toLocaleString() : total} results (${d.secs} seconds)</div>`}${scope}
-                    ${d.werr ? '<div class="vs-warn">Wikipedia results couldn\'t be loaded (no internet connection?). Showing results from Vismay\'s portfolio only.</div>' : ''}
-                    ${d.identity ? L + W : W + (L ? '<div class="vs-sect">From the portfolio</div>' + L : '')}
-                    ${nothing ? `<div class="vs-none"><p>Your search - <b>${H(q)}</b> - did not match any documents.</p><p>Suggestions:</p><ul><li>Make sure all words are spelled correctly.</li><li>Try different keywords, e.g. <a data-nav="${URLS.search}?q=vismay">vismay</a> or <a data-nav="${URLS.search}?q=windows+xp">windows xp</a>.</li></ul></div>` : ''}
+                    <div class="vs-stat"><a href="${H(more[cat] + term)}" target="_blank" rel="noopener" data-keep>Search ${cat === 'videos' ? 'YouTube' : 'Google'} for “${H(q)}” ↗</a></div>
+                    ${d.werr ? '<div class="vs-warn">Wikipedia is unavailable. Try the other sources below.</div>' : ''}
+                    ${L}${W}
+                    ${nothing ? '<p>No matching results on this page.</p>' : ''}
                     ${(prev || next) ? `<div class="vs-pages">${prev} ${next}</div>` : ''}
                 </div>${card}</div></div>`;
         },
         after: (root, ctx) => {
-            wireSearchBox(root, ctx);
+            wireSearchBox(root, ctx, cat);
+            const next = root.querySelector('.vs-next');
+            root.querySelectorAll('[data-provider]').forEach(async section => {
+                const kind = section.dataset.provider;
+                try {
+                    const rows = await webResults(kind, q, start, cat === 'all' ? 2 : step);
+                    if (cat !== 'all') next.hidden = rows.length < step;
+                    const html = rows.join('');
+                    section.innerHTML = html ? (kind === 'images' ? `<div class="vs-photos">${html}</div>` : html)
+                        : (cat === 'all' ? '' : '<p>No results on this page.</p>');
+                } catch {
+                    section.textContent = webTabs[kind] + ' could not be loaded. Try the search link above.';
+                }
+            });
             root.querySelectorAll('[data-app]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (XPApps.defs[a.dataset.app]) XPApps.open(a.dataset.app); }));
         }
     };

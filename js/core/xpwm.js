@@ -4,25 +4,21 @@
    (minimize / maximize / close / drag / taskbar) so every application,
    built-in or new, behaves identically.
 
-   Window-control artwork comes from the user's own PNGs:
-     assets/ui/minimize.png  assets/ui/maximize.png  assets/ui/restore.png  assets/ui/close.png
-   (maximize / restore may be added later; the buttons still work without them.)
-   ========================================================================== */
+   Window-control artwork:
+     assets/ui/luna/ (XP.css, see LICENSE.txt)
+*/
 (function () {
     'use strict';
 
     const ICONS = {
-        minimize: './assets/ui/minimize.png',
-        maximize: './assets/ui/maximize.png',
-        restore:  './assets/ui/restore.png',
-        close:    './assets/ui/close.png'
+        minimize: './assets/ui/luna/minimize.svg',
+        maximize: './assets/ui/luna/maximize.svg',
+        restore:  './assets/ui/luna/restore.svg',
+        close:    './assets/ui/luna/close.svg'
     };
     // keep the legacy constant in script.js pointing at the real files
     try { WINDOW_CONTROL_ICONS.minimize = ICONS.minimize; WINDOW_CONTROL_ICONS.maximize = ICONS.maximize; WINDOW_CONTROL_ICONS.close = ICONS.close; } catch (e) { }
 
-    // there is no dedicated 'restore' picture yet: until assets/ui/restore.png exists the maximize picture is reused
-    const uiFiles = (window.XP_ICON_INDEX && window.XP_ICON_INDEX.ui) || [];
-    let restoreSrc = uiFiles.some(f => /^restore\./i.test(f)) ? ICONS.restore : ICONS.maximize;
     const TASKBAR_H = 30;
     const registry = new Map();          // id -> { id, app, title, icon, cleanup: [] }
     let focusedId = null;
@@ -142,7 +138,7 @@
             win.style.width = wa.w + 'px'; win.style.height = wa.h + 'px';
             win.dataset.maximized = 'true';
             win.classList.add('maximized');
-            if (btn) btn.src = restoreSrc;
+            if (btn) btn.src = ICONS.restore;
         }
         const b = win.querySelector('.xpwc-max');
         if (b) { const m = win.dataset.maximized === 'true'; b.title = m ? 'Restore Down' : 'Maximize'; b.setAttribute('aria-label', b.title); }

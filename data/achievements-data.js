@@ -21,6 +21,17 @@
    ========================================================================== */
 window.ACHIEVEMENTS = [
     {
+        id: 'best-nss-volunteer',
+        type: 'award',
+        title: 'Best NSS Volunteer',
+        kind: 'National Service Scheme',
+        description: 'Received the Best NSS Volunteer award for 2023–2026.',
+        date: '', dateLabel: '2023–2026',
+        collaborators: [],
+        achievement: 'Best NSS Volunteer',
+        category: 'achievements/awards'
+    },
+    {
         id: 'ncp-2024-ai-guidelines',
         type: 'research',
         title: 'National Conference Paper Presentation (Collaborative)',
@@ -55,7 +66,8 @@ window.ACHIEVEMENTS = [
         type: 'innovation',
         title: 'Accident Prevention Glasses',
         kind: 'Collaborative Innovation',
-        description: 'A collaborative innovation project focused on improving accident prevention through technology.',
+        description: 'Our team won first prize for Accident Prevention Glasses.',
+        achievement: 'First Prize',
         institution: '',
         date: '', dateLabel: '',
         collaborators: ['Naveen B.', 'Nanditha'],

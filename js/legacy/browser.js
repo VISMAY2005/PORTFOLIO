@@ -397,7 +397,7 @@ class XPBrowser {
         if (this.panel === 'search') {
             body = `<div class="pn-search"><b>What do you want to search for?</b>
                 <input type="text" class="pn-q" placeholder="Search…"><button class="pn-go">Search</button>
-                <p>Searches Vismay Search: LinkedIn, Instagram, GitHub and Wikipedia.</p></div>`;
+                <p>Search for articles, images, videos, books and research.</p></div>`;
         } else if (this.panel === 'fav') {
             body = `<button class="pn-add" data-b="addfav">Add…</button>` + XPB.favorites.map(f => `<div class="pn-item" data-nav="${XPB.esc(f.url)}"><img src="${XPB.favicon(f.url)}">${XPB.esc(f.title)}</div>`).join('');
         } else if (this.panel === 'dl') {
@@ -497,7 +497,7 @@ class XPBrowser {
         const ie = this.skin === 'ie';
         this.overlay(`<div class="xb-dialog"><div class="dg-title">About ${ie ? 'Internet Explorer' : 'Google Chrome'}</div>
             <div class="dg-body">${XPB.svg.flag}<div><b>${ie ? 'Internet Explorer 6 (recreation)' : 'Chrome (recreation)'}</b><br>
-            A browser built for this Windows XP portfolio. It opens LinkedIn, Instagram, GitHub, Wikipedia and Vismay Search — other websites aren't available here.<br><br>
+            A browser built for this Windows XP portfolio. Search articles, images, videos, books and research. Links marked ↗ open in a new tab.<br><br>
             Not affiliated with Microsoft or Google.</div></div><div class="dg-foot"><button class="dg-ok">OK</button></div></div>`);
         this.view.querySelector('.dg-ok').onclick = () => this.closeOverlay();
     }
